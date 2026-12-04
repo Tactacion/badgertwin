@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from functools import lru_cache
 
 import pandas as pd
 
@@ -207,6 +208,12 @@ AGENTS = {
 }
 
 
+# opt: scan once per detector - agent_feed re-ran the same hour-by-hour scan on every /api/agents poll
+@lru_cache(maxsize=2)
+def _scan_before_burst(det) -> dict:
+    return det.scan(end="2026-06-17 13:00")
+
+
 def agent_feed(ds: Dataset, det, as_of, plan_fn=None) -> list[dict]:
     """What each agent did up to `as_of`, in short plain English. Built from detector output only."""
     t = pd.Timestamp(as_of)
@@ -221,7 +228,7 @@ def agent_feed(ds: Dataset, det, as_of, plan_fn=None) -> list[dict]:
     fa = ds.events.set_index("kind").loc["false_alarm"]
     add(fa.start + pd.Timedelta(hours=1), "watcher", "One pressure sensor dropped, but nothing else changed. Probably a bad sensor. Ignoring it.")
 
-    scan = det.scan(end="2026-06-17 13:00")
+    scan = _scan_before_burst(det)
     first = scan["first_alert_at"]
     if first:
         s = det.at(first)
