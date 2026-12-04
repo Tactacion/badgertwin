@@ -14,7 +14,7 @@ A digital twin of UW–Madison's campus chilled-water network. It replays the **
 python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 (cd ui && npm install && npm run build)                  # builds the React app into badgertwin/web_dist
 .venv/bin/uvicorn badgertwin.server:app --port 8765      # open http://localhost:8765
-.venv/bin/python -m pytest -q                            # 23 tests
+.venv/bin/python -m pytest -q                            # 37 tests
 ```
 
 To work on the UI with hot reload, run `cd ui && npm run dev` (it proxies `/api` to port 8765).
@@ -54,3 +54,16 @@ Demo links:
 | East-zone load (34 buildings) | 11,691 design tons ≈ 30 rented chillers × 300–500 t |
 | Rental cost model | P50 $162K/day (P10 $134K, P90 $196K) vs UW's $10M ÷ 43–64 days |
 | Planner at 95 °F | about 0.5 s, patient care always 100%, closures only where a rental isn't worth it |
+
+## Running the tests
+
+```bash
+pip install -e ".[dev]"
+python -m pytest -q
+```
+
+**Covered:** `tests/test_badgertwin.py` (end-to-end: data, leak detection, health ranking, planner, repairs, approvals, API demo
+path) and `tests/test_health_geo.py` (risk-label thresholds at exactly 0.25 / 0.5, the health-score output contract, the
+fallback building footprints and pipe-network GeoJSON, `LeakStatus.to_dict` serialization).
+
+**Not covered:** the web front end; OSM-footprint parsing against the real raw file (the fallback path is tested instead).
