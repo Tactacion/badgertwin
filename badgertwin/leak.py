@@ -115,6 +115,9 @@ class LeakDetector:
         faults = []
         for c in self.pressure_cols:
             bad = win[c] < -6
+            # opt: skip the 14-sensor median unless this sensor dropped below -6 - it ran for all 15 sensors on every call
+            if not bad.any():
+                continue
             others = win.drop(columns=c).median(axis=1)
             lone = bad & (others > -2)
             if lone.sum() >= 1 and not self.alerting.loc[t0:t1].any():

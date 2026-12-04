@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 372" width="920" height="372" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Approval chain: a leak alert opens an incident with a drafted work order, the emergency plan needs two signatures, the campus alert is drafted only from an approved plan, and every draft, edit and signature is written to the audit log.">
+  <title>LoopWatch approval chain: the code drafts, named people sign</title>
+  <desc>Top row, left to right: leak detector, incident, emergency plan, campus alert. Under the last three sits the person who has to approve each draft: the shift supervisor, the FP&amp;M director plus the VC for Finance, and Communications. A line collects every draft, edit and signature into the audit log.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#52514e"/>
+    </marker>
+  </defs>
+
+  <!-- background card: solid, so the figure also reads on a dark page -->
+  <rect x="0.5" y="0.5" width="919" height="371" rx="10" fill="#fcfcfb" stroke="#e1e0d9"/>
+
+  <!-- row 1: what the code produces -->
+  <rect x="36" y="40" width="152" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="112" y="68" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Leak detector</text>
+  <text x="112" y="87" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">leak.py</text>
+
+  <rect x="268" y="40" width="152" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="344" y="68" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Incident</text>
+  <text x="344" y="87" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">agents.py</text>
+
+  <rect x="500" y="40" width="152" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="576" y="68" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Emergency plan</text>
+  <text x="576" y="87" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">planner.py</text>
+
+  <rect x="732" y="40" width="152" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="808" y="68" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Campus alert</text>
+  <text x="808" y="87" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">agents.py</text>
+
+  <!-- row 2: the audit log and the people who sign -->
+  <rect x="36" y="200" width="152" height="64" rx="8" fill="#e8f7f1" stroke="#1baf7a" stroke-width="1.5"/>
+  <text x="112" y="228" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Audit log</text>
+  <text x="112" y="247" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">state/state.json</text>
+
+  <rect x="268" y="200" width="152" height="64" rx="8" fill="#ffffff" stroke="#c3c2b7" stroke-width="1.25"/>
+  <text x="344" y="228" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Shift supervisor</text>
+  <text x="344" y="247" text-anchor="middle" font-size="12" fill="#52514e">named approver</text>
+
+  <rect x="500" y="200" width="152" height="64" rx="8" fill="#ffffff" stroke="#c3c2b7" stroke-width="1.25"/>
+  <text x="576" y="228" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">FP&amp;M director</text>
+  <text x="576" y="247" text-anchor="middle" font-size="12" fill="#52514e">+ VC for Finance</text>
+
+  <rect x="732" y="200" width="152" height="64" rx="8" fill="#ffffff" stroke="#c3c2b7" stroke-width="1.25"/>
+  <text x="808" y="228" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Communications</text>
+  <text x="808" y="247" text-anchor="middle" font-size="12" fill="#52514e">named approver</text>
+
+  <!-- row 1 arrows -->
+  <line x1="188" y1="72" x2="268" y2="72" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="228" y="62" text-anchor="middle" font-size="12" fill="#52514e">alert</text>
+
+  <line x1="420" y1="72" x2="500" y2="72" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="460" y="62" text-anchor="middle" font-size="12" fill="#52514e">incident id</text>
+
+  <line x1="652" y1="72" x2="732" y2="72" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="692" y="62" text-anchor="middle" font-size="12" fill="#52514e">approved</text>
+
+  <!-- draft down, approval up -->
+  <line x1="333" y1="104" x2="333" y2="200" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="323" y="156" text-anchor="end" font-size="12" fill="#52514e">work order</text>
+  <line x1="355" y1="200" x2="355" y2="104" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="365" y="156" font-size="12" fill="#52514e">approval</text>
+
+  <line x1="565" y1="104" x2="565" y2="200" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="555" y="156" text-anchor="end" font-size="12" fill="#52514e">plan</text>
+  <line x1="587" y1="200" x2="587" y2="104" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="597" y="156" font-size="12" fill="#52514e">2 signatures</text>
+
+  <line x1="797" y1="104" x2="797" y2="200" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="787" y="156" text-anchor="end" font-size="12" fill="#52514e">email draft</text>
+  <line x1="819" y1="200" x2="819" y2="104" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="829" y="156" font-size="12" fill="#52514e">approval</text>
+
+  <!-- everything lands in the audit log -->
+  <line x1="344" y1="264" x2="344" y2="296" stroke="#52514e" stroke-width="1.5"/>
+  <line x1="576" y1="264" x2="576" y2="296" stroke="#52514e" stroke-width="1.5"/>
+  <polyline points="808,264 808,296 112,296 112,264" fill="none" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="460" y="314" text-anchor="middle" font-size="12" fill="#52514e">every draft, edit and signature</text>
+
+  <!-- legend -->
+  <rect x="36" y="336" width="14" height="14" rx="3" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="58" y="348" font-size="12" fill="#52514e">core logic</text>
+  <rect x="142" y="336" width="14" height="14" rx="3" fill="#e8f7f1" stroke="#1baf7a" stroke-width="1.5"/>
+  <text x="164" y="348" font-size="12" fill="#52514e">state</text>
+  <rect x="220" y="336" width="14" height="14" rx="3" fill="#ffffff" stroke="#c3c2b7" stroke-width="1.25"/>
+  <text x="242" y="348" font-size="12" fill="#52514e">person who signs</text>
+  <line x1="372" y1="343" x2="400" y2="343" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="408" y="348" font-size="12" fill="#52514e">optional link</text>
+</svg>

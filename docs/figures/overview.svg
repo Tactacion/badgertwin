@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 424" width="920" height="424" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Overview: a generator script turns public facts plus an EPANET run into the simulated dataset. One uvicorn process loads it once, runs the tools and serves the browser UI, and keeps approvals in a JSON file.">
+  <title>LoopWatch overview: from public facts to the browser</title>
+  <desc>Public facts feed the twin generator, which calls WNTR and EPANET and writes 17 CSVs. The tools read them once inside the API server process. The browser talks to the API and fetches map tiles from outside. Drafts and signatures go to a JSON state file.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#52514e"/>
+    </marker>
+  </defs>
+
+  <!-- background card: solid, so the figure also reads on a dark page -->
+  <rect x="0.5" y="0.5" width="919" height="423" rx="10" fill="#fcfcfb" stroke="#e1e0d9"/>
+
+  <!-- group panel: the tools and the API live in one process -->
+  <rect x="488" y="152" width="408" height="116" rx="10" fill="#f9f9f7" stroke="#e1e0d9"/>
+  <text x="500" y="173" font-size="12" fill="#898781">one uvicorn process</text>
+
+  <!-- row 1: building the dataset (offline) -->
+  <rect x="36" y="40" width="152" height="64" rx="8" fill="#e8f7f1" stroke="#1baf7a" stroke-width="1.5"/>
+  <text x="112" y="68" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Public facts</text>
+  <text x="112" y="87" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">data/raw + curated</text>
+
+  <rect x="268" y="40" width="152" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="344" y="68" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Twin generator</text>
+  <text x="344" y="87" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">build_twin_data.py</text>
+
+  <rect x="500" y="40" width="152" height="64" rx="8" fill="#fdf0ea" stroke="#eb6834" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="576" y="68" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">WNTR + EPANET</text>
+  <text x="576" y="87" text-anchor="middle" font-size="12" fill="#52514e">hydraulic solver</text>
+
+  <rect x="732" y="40" width="152" height="64" rx="8" fill="#e8f7f1" stroke="#1baf7a" stroke-width="1.5"/>
+  <text x="808" y="68" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Approvals, audit</text>
+  <text x="808" y="87" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">state/state.json</text>
+
+  <!-- row 2: the dataset and the running app -->
+  <rect x="268" y="188" width="152" height="64" rx="8" fill="#e8f7f1" stroke="#1baf7a" stroke-width="1.5"/>
+  <text x="344" y="216" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Simulated twin</text>
+  <text x="344" y="235" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">data/simulated/</text>
+
+  <rect x="500" y="188" width="152" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="576" y="216" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Tools + agents</text>
+  <text x="576" y="235" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">badgertwin/*.py</text>
+
+  <rect x="732" y="188" width="152" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="808" y="216" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">API server</text>
+  <text x="808" y="235" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">server.py :8765</text>
+
+  <!-- row 3: what the user sees -->
+  <rect x="500" y="336" width="152" height="64" rx="8" fill="#fdf0ea" stroke="#eb6834" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="576" y="364" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Map tiles</text>
+  <text x="576" y="383" text-anchor="middle" font-size="12" fill="#52514e">Esri, OpenFreeMap</text>
+
+  <rect x="732" y="336" width="152" height="64" rx="8" fill="#ffffff" stroke="#c3c2b7" stroke-width="1.25"/>
+  <text x="808" y="364" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Browser UI</text>
+  <text x="808" y="383" text-anchor="middle" font-size="12" fill="#52514e">React app from ui/</text>
+
+  <!-- arrows -->
+  <line x1="188" y1="72" x2="268" y2="72" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="228" y="62" text-anchor="middle" font-size="12" fill="#52514e">reads</text>
+
+  <line x1="420" y1="61" x2="500" y2="61" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="460" y="51" text-anchor="middle" font-size="12" fill="#52514e">network</text>
+  <line x1="500" y1="83" x2="420" y2="83" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="460" y="100" text-anchor="middle" font-size="12" fill="#52514e">results</text>
+
+  <line x1="344" y1="104" x2="344" y2="188" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="354" y="150" font-size="12" fill="#52514e">writes 17 CSVs</text>
+
+  <line x1="420" y1="220" x2="500" y2="220" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="454" y="210" text-anchor="middle" font-size="12" fill="#52514e">read once</text>
+
+  <polyline points="112,104 112,294 576,294 576,252" fill="none" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="124" y="286" font-size="12" fill="#52514e">articles, sources, footprints</text>
+
+  <line x1="732" y1="209" x2="652" y2="209" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="692" y="199" text-anchor="middle" font-size="12" fill="#52514e">calls</text>
+  <line x1="652" y1="231" x2="732" y2="231" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="692" y="248" text-anchor="middle" font-size="12" fill="#52514e">results</text>
+
+  <line x1="797" y1="188" x2="797" y2="104" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="787" y="134" text-anchor="end" font-size="12" fill="#52514e">drafts, signatures</text>
+  <line x1="819" y1="104" x2="819" y2="188" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="829" y="134" font-size="12" fill="#52514e">snapshot</text>
+
+  <line x1="797" y1="336" x2="797" y2="252" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="787" y="310" text-anchor="end" font-size="12" fill="#52514e">GET, POST /api/*</text>
+  <line x1="819" y1="252" x2="819" y2="336" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="829" y="310" font-size="12" fill="#52514e">JSON</text>
+
+  <line x1="652" y1="368" x2="732" y2="368" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="692" y="358" text-anchor="middle" font-size="12" fill="#52514e">tiles</text>
+
+  <!-- legend: the box kinds repeat -->
+  <rect x="36" y="372" width="14" height="14" rx="3" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="58" y="384" font-size="12" fill="#52514e">core logic</text>
+  <rect x="142" y="372" width="14" height="14" rx="3" fill="#e8f7f1" stroke="#1baf7a" stroke-width="1.5"/>
+  <text x="164" y="384" font-size="12" fill="#52514e">files and state</text>
+  <rect x="274" y="372" width="14" height="14" rx="3" fill="#fdf0ea" stroke="#eb6834" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="296" y="384" font-size="12" fill="#52514e">external</text>
+</svg>
