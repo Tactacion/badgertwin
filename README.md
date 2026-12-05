@@ -27,6 +27,18 @@ Demo links:
 
 **UI:** React, Tailwind, shadcn/ui, MapLibre and Motion. The map is the real campus, using Esri satellite imagery and OpenFreeMap 3D buildings, with no API keys. Our 50 buildings are their real OpenStreetMap footprints. Pipe width follows the flow, and each water dot moves at the simulated water speed.
 
+### Simulated plan validation
+
+A candidate must meet the unrounded patient-care cooling requirement before the planner
+returns it. If the optimizer or fallback cannot produce a candidate that passes this
+check, the planning API returns HTTP 422 instead of a successful plan. That does not
+prove global infeasibility. Existing unchecked drafts must be regenerated before they
+can collect approvals or generate alerts. The React source clears stale previews on
+planning errors; rebuild the bundled UI with the command above to pick up this change.
+The C3 core includes the same check; C3 approval persistence is still a platform-specific
+stub and must independently enforce the guard. This is validation of a simulated model,
+not a real-world safety assessment or clinical certification.
+
 ## Layout
 
 | Path | What |
@@ -53,4 +65,4 @@ Demo links:
 | Leak alert lead time | 217 h (Jun 8 13:00 → Jun 17 14:00), 0 false alarms, glitch rejected |
 | East-zone load (34 buildings) | 11,691 design tons ≈ 30 rented chillers × 300–500 t |
 | Rental cost model | P50 $162K/day (P10 $134K, P90 $196K) vs UW's $10M ÷ 43–64 days |
-| Planner at 95 °F | about 0.5 s, patient care always 100%, closures only where a rental isn't worth it |
+| Planner at 95 °F | about 0.5 s, returned simulated plans require 100% patient-care allocation |

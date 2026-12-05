@@ -221,7 +221,7 @@ async function approveWO() {
 }
 
 // ---------------------------------------------------------------- emergency plan
-let planTimer = null;
+let planTimer = null, planVersion = 0;
 function planInputs() {
   return {
     start: $("#p-start").value,
@@ -232,14 +232,39 @@ function planInputs() {
     incident_id: S.incidentId,
   };
 }
-function schedulePlan() { clearTimeout(planTimer); planTimer = setTimeout(solvePlan, 250); }
+function invalidatePlan() {
+  S.plan = null; S.savedPlan = null;
+  $("#approve-plan").disabled = true;
+  for (const id of ["k-cost", "k-diesel", "k-co2", "k-units", "k-open"]) $("#" + id).textContent = "—";
+  for (const id of ["compare", "plan-summary", "plan-map"]) $("#" + id).textContent = "";
+  $("#plan-table tbody").textContent = "";
+  $("#plan-msg").textContent = "";
+  $("#p-solve-info").textContent = "Solving…";
+}
+function schedulePlan() {
+  clearTimeout(planTimer);
+  ++planVersion;
+  invalidatePlan();
+  planTimer = setTimeout(solvePlan, 250);
+}
 async function solvePlan() {
+  const version = ++planVersion;
+  invalidatePlan();
   $("#p-temp-label").textContent = $("#p-use-forecast").checked ? "real forecast" : $("#p-temp").value + " °F";
   $("#p-temp").disabled = $("#p-use-forecast").checked;
   $("#p-outage-label").textContent = fmt($("#p-outage").value) + " tons";
   $("#p-solve-info").textContent = "Solving…";
-  try { S.plan = await api("/api/plan", planInputs()); S.savedPlan = null; renderPlan(); }
-  catch (e) { $("#p-solve-info").textContent = e.message; }
+  try {
+    const candidate = await api("/api/plan", planInputs());
+    if (version !== planVersion) return;
+    S.plan = candidate;
+    renderPlan();
+    $("#approve-plan").disabled = false;
+  } catch (e) {
+    if (version !== planVersion) return;
+    invalidatePlan();
+    $("#p-solve-info").textContent = e.message;
+  }
 }
 function renderPlan() {
   const p = S.plan;
@@ -273,8 +298,12 @@ function renderPlan() {
 }
 async function approvePlan() {
   try {
-    if (!S.savedPlan) S.savedPlan = await api("/api/plan", { ...planInputs(), save: true });
-    const r = await api(`/api/plans/${S.savedPlan.id}/approve`, { approvers: { "FP&M director": $("#ap-director").value, "VC for Finance": $("#ap-finance").value } });
+    if (!S.plan) throw new Error("Wait for a successful simulated plan before approving.");
+    const version = planVersion;
+    const saved = S.savedPlan || await api("/api/plan", { ...planInputs(), save: true });
+    if (version !== planVersion) return;
+    S.savedPlan = saved;
+    const r = await api(`/api/plans/${saved.id}/approve`, { approvers: { "FP&M director": $("#ap-director").value, "VC for Finance": $("#ap-finance").value } });
     if (r.missing.length) { $("#plan-msg").textContent = "Still needs: " + r.missing.join(", "); return; }
     $("#plan-msg").textContent = `Plan ${r.plan.id} approved by ${Object.values(r.plan.approvals).map((a) => a.name).join(" and ")}. Nothing has been rented automatically.`;
     S.alert = r.alert; renderAlert();
