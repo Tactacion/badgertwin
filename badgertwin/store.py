@@ -116,6 +116,13 @@ class Store:
             return wo
 
     # -------------------------------------------------------------- plans + alerts
+    @staticmethod
+    def _require_checked_plan(plan: dict) -> None:
+        # Internal provenance marker from plan_emergency, not a clinical certification.
+        # Legacy drafts must be regenerated before any additional approval.
+        if plan.get("patient_care_checked") is not True or plan.get("solve_status") not in ("ok", "ok (fallback)"):
+            raise ApprovalError("The simulated patient-care check is missing or unsuccessful; regenerate the plan.")
+
     def save_plan(self, incident_id: str | None, plan: dict) -> dict:
         with self._lock:
             s = self._read()
@@ -138,6 +145,7 @@ class Store:
             p = self._find(s, "plans", plan_id)
             if p["status"] == "approved":
                 raise ApprovalError("Already approved.")
+            self._require_checked_plan(p)
             for role in PLAN_APPROVER_ROLES:
                 if approvers.get(role):
                     name = self._require(approvers[role], role)
@@ -163,6 +171,7 @@ class Store:
             plan = self._find(s, "plans", plan_id)
             if plan["status"] != "approved":
                 raise ApprovalError("The plan must be approved before a campus alert is drafted.")
+            self._require_checked_plan(plan)
             a = dict(id="ALERT-" + uuid.uuid4().hex[:6].upper(), plan_id=plan_id, created_at=_now(),
                      status="draft", approved_by=None, **alert)
             s["alerts"].append(a)
@@ -174,6 +183,7 @@ class Store:
         with self._lock:
             s = self._read()
             a = self._find(s, "alerts", alert_id)
+            self._require_checked_plan(self._find(s, "plans", a["plan_id"]))
             name = self._require(approver, "Communications office approver")
             if a["status"] != "draft":
                 raise ApprovalError("Already approved.")

@@ -15,6 +15,7 @@ import pandas as pd
 from .data import SIMULATED_LABEL, Dataset
 from .health import health_scores
 from .leak import LeakStatus
+from .planner import PlanUnavailable
 
 STOP = set("the a an of to in on and or is are was were for with at by from it this that what how why when "
            "which who did does do be been has have had near about i we you they its as not".split())
@@ -245,7 +246,11 @@ def agent_feed(ds: Dataset, det, as_of, plan_fn=None) -> list[dict]:
         if plan_fn:
             for when, why in (("2026-06-17 20:30", "Cooling plan ready"), ("2026-07-13 00:00", "Heat wave coming. New plan")):
                 if pd.Timestamp(when) <= t:
-                    p = plan_fn(when)
+                    try:
+                        p = plan_fn(when)
+                    except PlanUnavailable:
+                        add(when, "planner", "No usable simulated cooling plan found; review required.", "act")
+                        continue
                     n, closed = p["rented_units"], p["closed"]
                     rent = (f"rent {n} chiller{'s' if n != 1 else ''} (${p['cost_usd_per_day']:,}/day)" if n
                             else "no rented chillers needed while it's mild")

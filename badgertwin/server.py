@@ -18,7 +18,7 @@ from .geo import buildings_geojson, network_geojson
 from .data import (BURST_TIME, ISOLATED_TIME, REPLAY_END, REPLAY_START, SIMULATED_LABEL, Dataset, load_dataset)
 from .health import health_scores
 from .leak import LeakDetector
-from .planner import PlanInputs, plan_emergency
+from .planner import PlanInputs, PlanUnavailable, plan_emergency
 from .repairs import rank_repairs
 from .store import PLAN_APPROVER_ROLES, ApprovalError, Store
 
@@ -291,7 +291,10 @@ def plan(body: PlanRequest):
     inp = PlanInputs(start=str(_t(body.start)), forecast_max_f=body.forecast_max_f,
                      extra_outage_tons=body.extra_outage_tons, budget_usd_per_day=body.budget_usd_per_day,
                      value_per_weight_usd=body.value_per_weight_usd, solver=body.solver)
-    result = clean(plan_emergency(ds(), inp).to_dict())
+    try:
+        result = clean(plan_emergency(ds(), inp).to_dict())
+    except PlanUnavailable as exc:
+        raise HTTPException(422, str(exc)) from exc
     if body.save:
         return clean(store().save_plan(body.incident_id, result))
     return result

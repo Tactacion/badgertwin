@@ -98,8 +98,13 @@ export default function App() {
   // plan solves live as the sliders move
   useEffect(() => {
     if (tab !== "plan") return
-    const h = setTimeout(() => api.plan(body(planIn)).then(setPlan).catch((e) => toast.error(e.message)), 180)
-    return () => clearTimeout(h)
+    let current = true
+    const h = setTimeout(() => api.plan(body(planIn)).then((result) => {
+      if (current) setPlan(result)
+    }).catch((e) => {
+      if (current) { setPlan(null); toast.error(e.message) }
+    }), 180)
+    return () => { current = false; clearTimeout(h) }
   }, [tab, planIn])
 
   const openCase = useCallback(async () => {

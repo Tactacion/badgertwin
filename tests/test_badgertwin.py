@@ -167,7 +167,7 @@ def test_store_requires_named_approvers(tmp_path):
     wo = s.save_work_order_draft(inc["id"], {"type": "x"})
     with pytest.raises(ApprovalError):
         s.approve_work_order(wo["id"], " ")
-    plan = s.save_plan(inc["id"], {"cost_usd_per_day": 1, "buildings": []})
+    plan = s.save_plan(inc["id"], {"cost_usd_per_day": 1, "buildings": [], "patient_care_checked": True, "solve_status": "ok"})
     with pytest.raises(ApprovalError):
         s.save_alert_draft(plan["id"], {"body": "x"})  # plan not approved yet
     assert s.approve_plan(plan["id"], {"FP&M director": "A B"})["missing"] == ["VC for Finance"]
@@ -202,7 +202,7 @@ def test_full_demo_path(tmp_path, monkeypatch):
 @pytest.mark.unit
 def test_same_person_cannot_sign_both_roles(tmp_path):
     s = Store(tmp_path / "s.json")
-    plan = s.save_plan(None, {"cost_usd_per_day": 1, "buildings": []})
+    plan = s.save_plan(None, {"cost_usd_per_day": 1, "buildings": [], "patient_care_checked": True, "solve_status": "ok"})
     s.approve_plan(plan["id"], {"FP&M director": "Alex Kim"})
     with pytest.raises(ApprovalError):
         s.approve_plan(plan["id"], {"VC for Finance": "alex kim"})
@@ -217,7 +217,7 @@ def test_work_order_edit_allow_list_and_alert_once(tmp_path):
     wo = s.save_work_order_draft(inc["id"], {"type": "x"})
     with pytest.raises(ApprovalError):
         s.approve_work_order(wo["id"], "Pat Lee", {"id": "hacked"})
-    plan = s.save_plan(inc["id"], {"cost_usd_per_day": 1, "buildings": []})
+    plan = s.save_plan(inc["id"], {"cost_usd_per_day": 1, "buildings": [], "patient_care_checked": True, "solve_status": "ok"})
     s.approve_plan(plan["id"], {"FP&M director": "A B", "VC for Finance": "C D"})
     alert = s.save_alert_draft(plan["id"], {"subject": "s", "body": "b"})
     s.approve_alert(alert["id"], "E F")

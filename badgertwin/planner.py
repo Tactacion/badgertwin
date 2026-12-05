@@ -8,10 +8,12 @@ plant water through two small crossovers. The planner decides, for the peak hour
     each site feeds (only buildings within SERVE_RADIUS_M),
   * which buildings close because they can't be kept below their safe indoor temperature,
 maximising "value of buildings kept open" minus the daily rental bill. Patient-care buildings are
-always fully served. It then replays the 72 hours with that allocation to report peak indoor temps.
+required to be fully served in any returned simulated plan. It then replays the 72 hours with that
+allocation to report peak indoor temps.
 
 Solved as a mixed-integer program with scipy's HiGHS (scipy.optimize.milp). If that is unavailable
-or fails, a greedy rule produces a valid plan so the demo never breaks.
+or fails, a greedy rule attempts a candidate; candidates that fail the patient-care check are
+rejected rather than presented as a successful plan.
 """
 from __future__ import annotations
 
@@ -33,6 +35,10 @@ UW_ACTUAL_USD_PER_DAY = (156_000, 233_000)
 # Plant water that can reach the east zone through the two 8-in crossovers once CW-M01 is shut,
 # from the hydraulic model (median delivered flow ÷ 2 gpm/ton). Used until real readings exist.
 RATED_EAST_CAPACITY_TONS = 3_500.0
+
+
+class PlanUnavailable(RuntimeError):
+    """No candidate satisfying the simulated patient-care requirement was returned."""
 
 
 @dataclass(frozen=True)
@@ -93,6 +99,7 @@ class Plan:
     uw_actual_usd_per_day: tuple = UW_ACTUAL_USD_PER_DAY
     summary: str = ""
     hourly: list[dict] = field(default_factory=list)
+    patient_care_checked: bool = False  # not a real-world safety certification
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -201,7 +208,7 @@ def _solve_milp(east, sites, reach, cap, units, inp):
     res = milp(c, constraints=LinearConstraint(np.array(A), lo, hi), integrality=integrality,
                bounds=Bounds(lb, ub), options={"time_limit": 10, "mip_rel_gap": 1e-4})
     if res.x is None:
-        raise RuntimeError(res.message)
+        raise PlanUnavailable("No usable simulated plan returned by MILP.")
     x = res.x
     plant = x[ip:ir]
     rent = np.zeros(nb)
@@ -309,6 +316,21 @@ def plan_emergency(ds: Dataset, inp: PlanInputs | None = None, cost: CostParams 
     else:
         result = _solve_greedy(east, sites, reach, cap, units, inp)
     plant, rent, n, is_open, feeds, solver = result
+    # Check the unrounded candidate independently of the solver's open flags.
+    # A failed heuristic is not proof that the optimization problem is infeasible.
+    care = east.patient_care.to_numpy(dtype=bool)
+    demand = east.peak_tons.to_numpy(dtype=float)
+    supply = plant + rent
+    tol = 1e-6
+    invalid = care & (~is_open | ~np.isfinite(plant) | ~np.isfinite(rent)
+                      | ~np.isfinite(demand) | ~np.isfinite(supply)
+                      | (plant < -tol) | (rent < -tol) | (demand < 0)
+                      | (supply < demand - tol))
+    if invalid.any():
+        raise PlanUnavailable(
+            f"No usable simulated plan: patient-care cooling requirement unmet for "
+            f"{int(invalid.sum())} building(s). No plan was approved."
+        )
     ms = (time.perf_counter() - t) * 1000
     peak_in, hourly = _replay_temps(hz, east, plant, rent, is_open)
 
@@ -319,7 +341,7 @@ def plan_emergency(ds: Dataset, inp: PlanInputs | None = None, cost: CostParams 
             why = (f"Closed: would reach about {BASE_INDOOR_F + INDOOR_RISE_AT_DESIGN_F * (1 - share) * lf_peak:.0f} °F, "
                    f"above its {r.max_indoor_temp_f:.0f} °F limit, and keeping it open is not worth a rented chiller.")
         elif r.patient_care:
-            why = "Patient care: always fully cooled."
+            why = "Patient care: full simulated cooling requirement met."
         elif rent[b] > 0:
             why = f"Open with {rent[b]:,.0f} tons from a rented chiller."
         else:
@@ -353,7 +375,7 @@ def plan_emergency(ds: Dataset, inp: PlanInputs | None = None, cost: CostParams 
                 east_demand_tons=round(float(east.peak_tons.sum())), buildings=rows, placements=placements,
                 cost_usd_per_day=round(cost_day), diesel_gal_per_day=round(diesel), co2_t_per_day=round(co2, 1),
                 rented_units=n_units, rented_tons=tons, kept_open=open_n, closed=len(east) - open_n,
-                hourly=hourly)
+                hourly=hourly, patient_care_checked=True)
     plan.summary = summarize(plan)
     return plan
 
